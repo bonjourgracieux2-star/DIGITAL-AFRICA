@@ -411,7 +411,7 @@ footer {
     <button
       type="button"
       class="btn"
-      onclick="togglePassword('registerPassword', this)"
+      onclick="this.previousElementSibling.type = this.previousElementSibling.type === 'password' ? 'text' : 'password'; this.textContent = this.previousElementSibling.type === 'password' ? '👁️' : '🙈';"
       aria-label="Afficher ou masquer le mot de passe"
     >👁️</button>
   </div>
