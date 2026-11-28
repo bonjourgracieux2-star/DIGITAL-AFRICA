@@ -556,7 +556,21 @@ footer {
  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
+  <script>
+function togglePassword(id, button) {
+  const field = document.getElementById(id);
+
+  if (!field) return;
+
+  if (field.type === "password") {
+    field.type = "text";
+    button.textContent = "🙈";
+  } else {
+    field.type = "password";
+    button.textContent = "👁️";
+  }
+}
+
 const SUPABASE_URL = "https://mqyerongvzysnxlhzxfh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_oOffU8kHG5Kzxnmu-bkUHg_q6gPiz34";
 
