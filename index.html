@@ -929,24 +929,122 @@ document.getElementById("productSearch").addEventListener("input", event => {
   displayProducts(allProducts.filter(product =>
     String(product.title || "").toLowerCase().includes(query) ||
     String(product.description || "").toLowerCase().includes(query)
-  ));
-});
+
+async function loadProducts() {
+  const list = document.getElementById("productsList");
+
+  if (!list) return;
+
+  list.innerHTML = '<div class="status">Chargement des produits...</div>';
+
+  try {
+    const { data, error } = await db
+      .from("products")
+      .select("*")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error(error);
+      list.innerHTML =
+        '<div class="status">Impossible de charger les produits.</div>';
+      return;
+    }
+
+    allProducts = data || [];
+
+    if (allProducts.length === 0) {
+      list.innerHTML =
+        '<div class="status">Aucun produit disponible pour le moment.</div>';
+      return;
+    }
+
+    displayProducts(allProducts);
+
+  } catch (error) {
+    console.error(error);
+    list.innerHTML =
+      '<div class="status">Une erreur est survenue.</div>';
+  }
+}
+
+function displayProducts(products) {
+  const list = document.getElementById("productsList");
+  if (!list) return;
+
+  if (!products || products.length === 0) {
+    list.innerHTML =
+      '<div class="status">Aucun produit trouvé.</div>';
+    return;
+  }
+
+  list.innerHTML = products.map(product => {
+    const image = /^https?:\/\//i.test(product.image_url || "")
+      ? escapeHTML(product.image_url)
+      : "";
+
+    return `
+      <div class="panel">
+        ${image ? `
+          <img
+            src="${image}"
+            alt="${escapeHTML(product.title)}"
+            style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;"
+          >
+        ` : ""}
+
+        <h3>${escapeHTML(product.title || "Produit")}</h3>
+
+        <p>${escapeHTML(product.description || "")}</p>
+
+        <strong>
+          ${Number(product.price || 0).toLocaleString("fr-FR")} FCFA
+        </strong>
+
+        <p>
+          <button
+            class="btn"
+            onclick="contactSeller('${escapeHTML(product.id)}')"
+          >
+            Commander sur WhatsApp
+          </button>
+        </p>
+      </div>
+    `;
+  }).join("");
+}
+
+const productSearch = document.getElementById("productSearch");
+
+if (productSearch) {
+  productSearch.addEventListener("input", event => {
+    const query = event.target.value.toLowerCase().trim();
+
+    displayProducts(allProducts.filter(product =>
+      String(product.title || "").toLowerCase().includes(query) ||
+      String(product.description || "").toLowerCase().includes(query)
+    ));
+  });
+}
 
 function contactSeller(productId) {
-  const product = allProducts.find(p => String(p.id) === String(productId));
+  const product = allProducts.find(
+    p => String(p.id) === String(productId)
+  );
+
   if (!product) return;
 
   const message = encodeURIComponent(
-    "Bonjour DIGITAL AFRICA, je souhaite commander : " + product.title
+    "Bonjour DIGITAL AFRICA, je souhaite commander : " +
+    product.title
   );
 
   window.open(
     "https://wa.me/2250544251966?text=" + message,
     "_blank"
   );
-}
-
-
+  }
+  
 async function loadAdminSellers() {
   if (!isAdmin()) return;
 
